@@ -4,7 +4,7 @@ import uvm_pkg::*;
 `include "uvm_macros.svh"
 
 //--------------------------------------------------------
-//Include Files   (compile cuboid_engine.v together with this file)
+//Include Files   
 //--------------------------------------------------------
 `include "cuboid_interface.sv"
 `include "cuboid_seq_item.sv"
