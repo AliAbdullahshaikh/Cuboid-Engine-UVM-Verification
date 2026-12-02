@@ -1,17 +1,17 @@
 `timescale 1ns / 1ps
 // =============================================================================
 // cuboid_engine
-//   Reads three 16-bit words (L, W, H) over a valid/ready stream, then returns
-//   area, volume and perimeter over a second valid/ready stream.
+// Reads three 16-bit words (L, W, H) over a valid/ready stream, then returns
+// area, volume and perimeter over a second valid/ready stream.
 //
-//   area_out  = (2*(L*W + W*H + H*L)) mod 2^32   <-- 32-bit port: result WRAPS
-//   vol_out   = L*W*H                            (max 65535^3 < 2^48, fits 64 bits)
-//   perim_out = 4*(L+W+H)                        (max 786420, fits 32 bits)
+// area_out  = (2*(L*W + W*H + H*L)) mod 2^32   <-- 32-bit port: result WRAPS
+// vol_out   = L*W*H                            (max 65535^3 < 2^48, fits 64 bits)
+// perim_out = 4*(L+W+H)                        (max 786420, fits 32 bits)
 //
-//   One transaction in flight at a time: in_ready is low from the moment H is
-//   accepted until the result has been popped (out_valid && out_ready).
-//   rst_n is an active-low ASYNCHRONOUS reset; its release is assumed to be
-//   synchronous to clk by the integrator.
+// One transaction in flight at a time: in_ready is low from the moment H is
+// accepted until the result has been popped (out_valid && out_ready).
+// rst_n is an active-low ASYNCHRONOUS reset; its release is assumed to be
+// synchronous to clk by the integrator.
 // =============================================================================
 module cuboid_engine (
     input  wire        clk,
@@ -30,7 +30,7 @@ module cuboid_engine (
     input  wire        out_ready
 );
 
-    localparam [2:0] GET_L  = 3'd0;   // (was IDLE; the unused GET_L state was removed)
+    localparam [2:0] GET_L  = 3'd0;   // (IDLE; Unused GET_L state is removed)
     localparam [2:0] GET_W  = 3'd1;
     localparam [2:0] GET_H  = 3'd2;
     localparam [2:0] CALC   = 3'd3;
@@ -48,7 +48,7 @@ module cuboid_engine (
             in_ready   <= 1'b1;
             out_valid  <= 1'b0;
             L <= 16'd0; W <= 16'd0; H <= 16'd0;
-            calc_area  <= 32'd0;      // now reset (were X until first calculation)
+            calc_area  <= 32'd0;      // reset (X until first calculation)
             calc_vol   <= 64'd0;
             calc_perim <= 32'd0;
             area_out   <= 32'd0;
