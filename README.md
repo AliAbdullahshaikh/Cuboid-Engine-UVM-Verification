@@ -44,7 +44,7 @@ Behavior worth knowing:
 ```
 rtl/        cuboid_engine.v                   design under test
 tb/         testbench.sv + UVM files          testbench.sv `include`s the rest; keep them together
-docs/       verification specification        (PDF / Word export)
+docs/       verification specification        
 results/    log screenshots from the runs
 ```
 
