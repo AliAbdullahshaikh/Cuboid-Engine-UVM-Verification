@@ -1,6 +1,3 @@
-# Cuboid-Hardware-UVM-Verification
-UVM testbench for a cuboid RTL block (valid/ready streams). Active/passive agent, constrained-random and directed sequences, SVA protocol checks, scoreboard with reference model, functional coverage, back-pressure and reset tests.
-
 # Cuboid Engine: UVM Verification
 
 A UVM verification environment for `cuboid_engine`, a small RTL block that reads three 16-bit words (length, width, height) over a valid/ready stream and returns the cuboid's area, volume and perimeter over a second valid/ready stream.
@@ -33,21 +30,14 @@ The project covers a full verification flow: an active/passive agent, constraine
 | Volume | `L * W * H` | 64 bit |
 | Perimeter | `4 * (L + W + H)` | 32 bit |
 
-Interface: `clk`, active-low asynchronous `rst_n`, a 16-bit input stream
-(`in_data`, `in_valid`, `in_ready`) and an output stream (`area_out`, `vol_out`, `perim_out`,
-`out_valid`, `out_ready`).
+Interface: `clk`, active-low asynchronous `rst_n`, a 16-bit input stream (`in_data`, `in_valid`, `in_ready`) and an output stream (`area_out`, `vol_out`, `perim_out`, `out_valid`, `out_ready`).
 
 Behavior worth knowing:
 
-- **Area wraps.** The 32-bit `area_out` cannot hold the true maximum (about 2.58e10), so the
-  result is defined modulo 2^32. This is specified behavior, not a bug. It is guaranteed to wrap
-  when all three dimensions are 26,755 or larger. For L = W = H = 65535 the true area is
-  25,769,017,350 and `area_out` is 4,294,180,870.
-- **One transaction at a time.** `in_ready` drops after the height word is accepted and returns
-  only after the result has been popped (`out_valid && out_ready`).
+- **Area wraps.** The 32-bit `area_out` cannot hold the true maximum (about 2.58e10), so the result is defined modulo 2^32. This is specified behavior, not a bug. It is guaranteed to wrap when all three dimensions are 26,755 or larger. For L = W = H = 65535 the true area is 25,769,017,350 and `area_out` is 4,294,180,870.
+- **One transaction at a time.** `in_ready` drops after the height word is accepted and returns only after the result has been popped (`out_valid && out_ready`).
 - **Stable outputs.** While `out_valid && !out_ready`, the outputs must not change or drop.
-- **Reset.** Asynchronous; the DUT returns to idle and discards any partial or pending
-  transaction.
+- **Reset.** Asynchronous; the DUT returns to idle and discards any partial or pending transaction.
 
 ## Repository layout
 
@@ -87,14 +77,11 @@ results/    log screenshots from the runs
 
 ### Passive agent
 
-With `is_active = UVM_PASSIVE` the agent builds only the monitor: no driver, no sequencer.
-`cuboid_passive_test` sets this mode and drives the input pins from the test itself, standing in
-for an upstream block. The monitor, scoreboard, coverage, assertions and sink work unchanged.
+With `is_active = UVM_PASSIVE` the agent builds only the monitor: no driver, no sequencer. `cuboid_passive_test` sets this mode and drives the input pins from the test itself, standing in for an upstream block. The monitor, scoreboard, coverage, assertions and sink work unchanged.
 
 ## Stimulus
 
-Each dimension is drawn from a weighted distribution that favors the normal range (1 to 1000)
-while still reaching corners and the full 16-bit range:
+Each dimension is drawn from a weighted distribution that favors the normal range (1 to 1000) while still reaching corners and the full 16-bit range:
 
 | Value or range | Weight |
 |---|---|
@@ -105,8 +92,7 @@ while still reaching corners and the full 16-bit range:
 | 1001 to 4095 | 3 |
 | 4096 to 65534 | 5 |
 
-Each input beat is also preceded by a random idle gap (0 cycles 60%, 1 to 3 cycles 30%,
-4 to 8 cycles 10%) to check that the DUT waits correctly between words.
+Each input beat is also preceded by a random idle gap (0 cycles 60%, 1 to 3 cycles 30%, 4 to 8 cycles 10%) to check that the DUT waits correctly between words.
 
 | Sequence | Transactions | Content |
 |---|---|---|
@@ -117,8 +103,7 @@ Each input beat is also preceded by a random idle gap (0 cycles 60%, 1 to 3 cycl
 
 ## Assertions
 
-Defined in `cuboid_interface.sv` and active in both active and passive mode. Failures are
-reported through `uvm_error`.
+Defined in `cuboid_interface.sv` and active in both active and passive mode. Failures are reported through `uvm_error`.
 
 | Assertion | Property |
 |---|---|
@@ -165,8 +150,7 @@ vcs -sverilog -full64 -ntb_opts uvm-1.2 -timescale=1ns/1ps +incdir+tb \
 ./simv +UVM_TESTNAME=cuboid_corner_test +ntb_random_seed=201
 ```
 
-Do not put quotes around the test name. Use a different `+ntb_random_seed` for every run, and
-rerun the same seed only to reproduce a failure.
+Do not put quotes around the test name. Use a different `+ntb_random_seed` for every run, and rerun the same seed only to reproduce a failure.
 
 Suggested seed ranges:
 
@@ -192,26 +176,15 @@ All five tests were run on VCS with **0 `UVM_ERROR` and 0 `UVM_FATAL`**. Logs re
 
 Screenshots of the logs are in `results/`.
 
-The corner and passive tests close the L/W/H cross. The other runs are below 100% by design:
-each test only has to cover what it was written to target.
+The corner and passive tests close the L/W/H cross. The other runs are below 100% by design: each test only has to cover what it was written to target.
 
 ## Limitations
 
-- **Code coverage was not measured.** Merging coverage databases was too slow in the available
-  environment, so no merged coverage database was built. Functional coverage was read per test
-  from the run logs. The specification keeps 100% line, branch and toggle coverage as the target
-  if it is measured later, with three justified waivers: the unreachable FSM `default` branch,
-  `vol_out[63:48]` (maximum volume is below 2^48), and `perim_out[31:20]` (maximum perimeter is
-  786,420).
-- **`cp_stall` closure is inferred.** It is expected to close from the base test (no-stall to
-  mid bins) together with the backpressure test (mid and long bins), but that union was not
-  confirmed by a merged run.
-- **Area is 32 bits and wraps.** This is the documented behavior; widening the port to 36 bits
-  would remove the wrap if the design ever needs it.
-- **One DUT, one clock.** The environment targets this single-clock block and is not a generic
-  verification IP.
+- **Code coverage was not measured.** Merging coverage databases was too slow in the available environment, so no merged coverage database was built. Functional coverage was read per test from the run logs. The specification keeps 100% line, branch and toggle coverage as the target if it is measured later, with three justified waivers: the unreachable FSM `default` branch, `vol_out[63:48]` (maximum volume is below 2^48), and `perim_out[31:20]` (maximum perimeter is 786,420).
+- **`cp_stall` closure is inferred.** It is expected to close from the base test (no-stall to mid bins) together with the backpressure test (mid and long bins), but that union was not confirmed by a merged run.
+- **Area is 32 bits and wraps.** This is the documented behavior; widening the port to 36 bits would remove the wrap if the design ever needs it.
+- **One DUT, one clock.** The environment targets this single-clock block and is not a generic verification IP.
 
 ## Documentation
 
-The full verification specification and plan (architecture, strategy, coverage model, test list,
-sign-off criteria and status) is in `docs/`.
+The full verification specification and plan (architecture, strategy, coverage model, test list, sign-off criteria and status) is in `docs/`.
